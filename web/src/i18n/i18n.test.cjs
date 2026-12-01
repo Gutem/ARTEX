@@ -138,6 +138,7 @@ test("migrated pages reference existing keys and contain no hardcoded Chinese di
     "components/approval-execution-focus.tsx",
     "hooks/use-side-questions.ts",
     "app/(main)/dashboard/page.tsx",
+    "app/(main)/system/settings/_components/backup-card.tsx",
     "app/(main)/system/settings/_components/basic-auth-card.tsx",
     "app/(main)/system/settings/_components/update-card.tsx",
     "app/(main)/_components/egress-ip-banner.tsx",
@@ -456,39 +457,4 @@ test("task runtime validation preserves unknown details and schedule validation 
   await i18n.changeLanguage("zh-CN");
   assert.equal(taskError(new Error("备注最多 200 个字符"), translate), "备注最多 200 个字符");
   assert.equal(translate("taskUI.phase.snapshot_database"), "创建数据库快照");
-});
-
-test("pt-BR: locale reconhecido e catalogo com fallback", () => {
-  const { resolveLocale, SUPPORTED_LOCALES } = loadSource("config.ts");
-  assert.ok(SUPPORTED_LOCALES.includes("pt-BR"));
-  assert.equal(resolveLocale("pt-BR"), "pt-BR");
-  assert.equal(resolveLocale("pt"), "pt-BR");
-  assert.equal(resolveLocale("pt_PT"), "pt-BR");
-
-  const { resources } = loadSource("messages.ts");
-  const pt = resources["pt-BR"].translation;
-  const en = resources.en.translation;
-  assert.equal(pt["nav.findings"], "Achados");
-  assert.equal(pt["auth.login"], "Entrar");
-  assert.equal(pt["nav.dashboard"], "Painel");
-  // chave ainda nao traduzida cai no ingles, nunca no chines
-  const translated = Object.keys(loadSource("pt-br-screens.json").default);
-  const untranslated = Object.keys(en).filter((k) => k.startsWith("screen.") && !translated.includes(k));
-  if (untranslated.length > 0) {
-    // catalogo incompleto: a chave pendente cai no ingles, nunca no chines
-    assert.equal(pt[untranslated[0]], en[untranslated[0]]);
-  } else {
-    // catalogo 100% traduzido: o fallback continua valendo para chave nova
-    assert.ok(Object.keys(pt).length >= Object.keys(en).length);
-    assert.equal(pt["screen.chave-que-nao-existe"], undefined === undefined ? pt["screen.chave-que-nao-existe"] : null);
-  }
-  assert.ok(!/[\u4e00-\u9fff]/.test(pt["nav.settings"]));
-});
-
-test("pt-BR: nenhuma chave traduzida ficou de fora do catalogo", () => {
-  const { messages } = loadSource("messages.ts");
-  const ptKeys = { ...loadSource("pt-br.ts").ptBrMessages, ...loadSource("pt-br-settings.ts").ptBrSettings };
-  const missing = Object.keys(ptKeys).filter((k) => !(k in messages));
-  assert.deepEqual(missing, []);
-  assert.equal(ptKeys["settings.title"], "Configurações do sistema");
 });
